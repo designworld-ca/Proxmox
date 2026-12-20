@@ -1,3 +1,4 @@
+<!-- 2026-12-20 • Updated UPS examples for privacy and the bounded shutdown procedure. -->
 # Testing
 
 ## Nut stopped working after upgrading to Proxmox 8.3.2
@@ -122,7 +123,7 @@ battery.voltage: 27.4
 battery.voltage.nominal: 24.0
 device.mfr: American Power Conversion
 device.model: Back-UPS RS 1500MS2
-device.serial: 0B2138N08003
+device.serial: EXAMPLE00001
 device.type: ups
 driver.flag.ignorelb: enabled
 driver.name: usbhid-ups
@@ -132,7 +133,7 @@ driver.parameter.pollinterval: 2
 driver.parameter.port: auto
 driver.parameter.product: Back-UPS RS 1500MS2 FW:969.e2 .D USB FW:e2
 driver.parameter.productid: 0002
-driver.parameter.serial: 0B2138N08003
+driver.parameter.serial: EXAMPLE00001
 driver.parameter.synchronous: auto
 driver.parameter.vendor: American Power Conversion
 driver.parameter.vendorid: 051D
@@ -156,7 +157,7 @@ ups.mfr.date: 2021/09/17
 ups.model: Back-UPS RS 1500MS2
 ups.productid: 0002
 ups.realpower.nominal: 900
-ups.serial: 0B2138N08003
+ups.serial: EXAMPLE00001
 ups.status: OL
 ups.test.result: No test initiated
 ups.timer.reboot: 0
