@@ -1,3 +1,4 @@
+<!-- 2026-12-20 • Updated UPS examples for privacy and the bounded shutdown procedure. -->
 # Use case
 - Power is reliable until it's not
 - A power failure is likely to be short but will be followed by power starting and stopping one or more times in short succession
@@ -50,7 +51,7 @@ cat /etc/nut/ups.conf
         vendorid = "051D"
         productid = "0002"
         product = "Back-UPS RS 1500MS2 FW:969.e2 .D USB FW:e2"
-        serial = "0B2138N08003"
+        serial = "EXAMPLE00001"
         vendor = "American Power Conversion"
         bus = "002"
 
@@ -69,7 +70,7 @@ cat /etc/nut/ups.conf
         vendorid = "051D"
         productid = "0002"
         product = "Back-UPS RS 1500MS2 FW:969.e2 .D USB FW:e2"
-        serial = "0B2138N08003"
+        serial = "EXAMPLE00001"
         vendor = "American Power Conversion"
         bus = "002"
         ignorelb
@@ -94,8 +95,8 @@ nano /etc/nut/upsd.users
 - change the location of the shutdown script to the custom script
 ```
 MONITOR BACKUPSPRO@localhost 1 monitor [REDACTED] master
-SHUTDOWNCMD "/etc/nut/shutdown_script.sh"
-NOTIFYCMD /etc/nut/upssched-cmd
+SHUTDOWNCMD "/etc/nut/shutdown_script.sh --apply 100 /usr/local/sbin/safe_shutdown.sh"
+NOTIFYCMD /usr/sbin/upssched
 ```
 - this is also the file to configure what alerts you want to know about by removing the # at the start of the line
 
@@ -122,10 +123,10 @@ NOTIFYFLAG NOCOMM       SYSLOG+WALL+EXEC
 ```
 # cat upssched.conf
 
-CMDSCRIPT etc/nut/upssched-cmd
+CMDSCRIPT /etc/nut/upssched-cmd.sh
 
-PIPEFN /var/db/nut/upssched.pipe
-LOCKFN /var/db/nut/upssched.lock
+PIPEFN /run/nut/upssched.pipe
+LOCKFN /run/nut/upssched.lock
 
 AT ONLINE   BACKUPSPRO@localhost EXECUTE online
 AT ONBATT   BACKUPSPRO@localhost EXECUTE onbatt
@@ -137,7 +138,13 @@ AT NOCOMM   BACKUPSPRO@localhost EXECUTE nocomm
 ```
 
 ## upssched-cmd located in /etc/nut
-See [here](https://github.com/designworld-ca/Proxmox/blob/3b2099eeb186c48c978b7f2c64baaafef17e8d75/upssched-cmd.sh)
+See [here](./upssched-cmd.sh)
 
 ## shutdown_script.sh located in /etc/nut
-See [here](https://github.com/designworld-ca/Proxmox/blob/3b2099eeb186c48c978b7f2c64baaafef17e8d75/shutdown_script.sh)
+See [here](./shutdown_script.sh)
+
+## Before enabling shutdown
+
+Install the two scripts with their .sh suffixes under /etc/nut, owned by root and executable. Check the location of upssched with `command -v upssched` and ensure /run/nut is writable by the NUT event account. Replace the example serial, VM ID and absolute guest path locally. Install and verify the guest hook separately. Run `bash test-ups.sh` in the checkout. Use `/etc/nut/shutdown_script.sh --dry-run` to check arguments. A preview cannot test guest connectivity.
+
+The SHUTDOWNCMD example enables real host poweroff. Allow time for the 60-second guest limit, short notification timeouts and normal host shutdown. Verify the available battery margin and test in a maintenance window. Do not substitute a preview command for an active UPS shutdown policy.
